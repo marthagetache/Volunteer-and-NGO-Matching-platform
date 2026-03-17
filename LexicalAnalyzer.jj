@@ -1,0 +1,96 @@
+options {
+    STATIC = false;
+}
+
+PARSER_BEGIN(LexicalAnalyzer)
+
+import java.io.*;
+
+public class LexicalAnalyzer {
+
+    public static void main(String[] args) throws Exception {
+        LexicalAnalyzer lexer = new LexicalAnalyzer(new InputStreamReader(System.in));
+        while (true) {
+            Token t = lexer.getNextToken();
+            if (t.kind == EOF) break;
+            System.out.println(t.image + " : " + tokenImage[t.kind]);
+        }
+    }
+
+}
+
+PARSER_END(LexicalAnalyzer)
+
+SKIP :
+{
+    " " | "\t" | "\n" | "\r"
+}
+
+// Skip multi-line comments
+MORE :
+{
+    "/*" : IN_MULTILINE_COMMENT
+}
+
+<IN_MULTILINE_COMMENT> MORE :
+{
+    <~[]>
+}
+
+<IN_MULTILINE_COMMENT> SKIP :
+{
+    "*/" : DEFAULT
+}
+
+// Skip single-line comments as a named token for JavaCC 5.0 compatibility
+SKIP :
+{
+    <SINGLE_LINE_COMMENT: "//" (~["\n","\r"])* ("\n" | "\r" | "\r\n" | <EOF>) >
+}
+
+TOKEN :
+{
+    // Keywords
+    <AND: "and">
+  | <CLASS: "class">
+  | <DO: "do">
+  | <ELSE: "else">
+  | <FALSE: "false">
+  | <FOR: "for">
+  | <IF: "if">
+  | <TRUE: "true">
+  | <WHILE: "while">
+
+    // Symbols and operators
+  | <PLUS: "+">
+  | <MINUS: "-">
+  | <MUL: "*">
+  | <DIV: "/">
+  | <MOD: "%">
+  | <LPAREN: "(">
+  | <RPAREN: ")">
+  | <LBRACE: "{">
+  | <RBRACE: "}">
+  | <SEMICOLON: ";">
+  | <COMMA: ",">
+  | <ASSIGN: "=">
+  | <LE: "<=">
+  | <GE: ">=">
+  | <EQ: "==">
+  | <NE: "!=">
+  | <LAND: "&&">
+  | <LOR: "||">
+  | <NOT: "!">
+  | <LT: "<">
+  | <GT: ">">
+  | <INC: "++">
+  | <DEC: "--">
+  | <BITAND: "&">
+  | <DOT: ".">
+
+    // Integer literals
+  | <INTEGER_LITERAL: (["0"-"9"])+ >
+
+    // Identifiers (start with letter or _, followed by letters, digits, or _)
+  | <IDENTIFIER: (["a"-"z", "A"-"Z", "_"]) (["a"-"z", "A"-"Z", "0"-"9", "_"])* >
+}
